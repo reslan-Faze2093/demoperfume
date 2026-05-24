@@ -1,0 +1,2773 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عود الزبارة | Oud Al Zubarah — الدوحة، قطر</title>
+    <meta name="description"
+        content="عود الزبارة — أجود أنواع العود الفاخر، دهن العود، البخور والعطور الشرقية. بورتو أرابيا، الدوحة، قطر.">
+
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Tajawal:wght@200;300;400;500;700&display=swap"
+        rel="stylesheet">
+
+    <!-- GSAP & Lenis -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.19/bundled/lenis.min.js"></script>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        :root {
+            --void: #030205;
+            --deep: #08060F;
+            --card: #0D0B18;
+            --lift: #141220;
+            --g1: #B8860B;
+            --g2: #DAA520;
+            --g3: #F5C842;
+            --gcream: #F2E6C2;
+            --white: #F0EBE0;
+            --smoke: rgba(240, 235, 224, .50);
+            --faint: rgba(240, 235, 224, .22);
+            --border: rgba(184, 134, 11, .16);
+            --border2: rgba(184, 134, 11, .38);
+            --FA: 'Amiri', serif;
+            --FE: 'Cormorant Garamond', serif;
+            --FT: 'Tajawal', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none !important;
+        }
+
+        html {
+            /* scroll-behavior: smooth removed because it severely conflicts with Lenis */
+        }
+
+        body {
+            font-family: var(--FT);
+            background: var(--void);
+            color: var(--white);
+            overflow-x: hidden
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--g2);
+            border-radius: 4px;
+        }
+
+        /* ── CUSTOM CURSOR ── */
+        .cursor-dot,
+        .cursor-ring {
+            position: fixed;
+            top: 0;
+            left: 0;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            will-change: transform;
+        }
+
+        .cursor-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--g2);
+        }
+
+        .cursor-ring {
+            width: 44px;
+            height: 44px;
+            border: 1px solid rgba(218, 165, 32, 0.6);
+            transition: width 0.3s cubic-bezier(0.25, 0.1, 0.25, 1), height 0.3s cubic-bezier(0.25, 0.1, 0.25, 1), background 0.3s;
+        }
+
+        .cursor-ring.hover {
+            width: 64px;
+            height: 64px;
+            background: rgba(218, 165, 32, 0.1);
+            border-color: transparent;
+        }
+
+        /* ── GRAIN OVERLAY ── */
+        .grain {
+            position: fixed;
+            inset: 0;
+            z-index: 9998;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+            opacity: 0.05;
+            mix-blend-mode: overlay;
+            will-change: transform;
+            transform: translateZ(0);
+        }
+
+        /* ── AMBIENT BLOBS ── */
+        .ambient {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+            will-change: transform;
+            transform: translateZ(0);
+        }
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.45;
+            animation: floatBlob 20s infinite ease-in-out alternate;
+            will-change: transform;
+            transform: translateZ(0);
+        }
+        .b1 { width: 45vw; height: 45vw; background: rgba(184, 134, 11, 0.15); top: -10%; left: -10%; animation-delay: 0s; }
+        .b2 { width: 40vw; height: 40vw; background: rgba(245, 200, 66, 0.12); bottom: -10%; right: -10%; animation-delay: -5s; }
+        .b3 { width: 35vw; height: 35vw; background: rgba(139, 90, 43, 0.15); top: 30%; left: 50%; animation-delay: -10s; }
+
+        @keyframes floatBlob {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(12vw, 15vh) scale(1.15); }
+            100% { transform: translate(-10vw, -10vh) scale(0.9); }
+        }
+
+        /* Initial States for GSAP Scroll Animations */
+        .fu {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        .fi {
+            opacity: 0;
+        }
+
+        img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+        /* ── NAV ── */
+        nav {
+            position: fixed;
+            inset: 0 0 auto;
+            z-index: 500;
+            padding: 22px 52px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all .5s;
+        }
+
+        nav.solid {
+            background: rgba(3, 2, 5, .55);
+            padding: 13px 52px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            backdrop-filter: blur(30px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none
+        }
+
+        .logo-ar {
+            font-family: var(--FA);
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--g2);
+            letter-spacing: 1px;
+            line-height: 1
+        }
+
+        .logo-en {
+            font-family: var(--FE);
+            font-size: 11px;
+            font-weight: 300;
+            letter-spacing: 5px;
+            color: var(--smoke);
+            margin-top: 2px
+        }
+
+        .nl {
+            display: flex;
+            gap: 28px;
+            list-style: none
+        }
+
+        .nl a {
+            font-family: var(--FT);
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--smoke);
+            text-decoration: none;
+            transition: color .3s
+        }
+
+        .nl a:hover {
+            color: var(--g2)
+        }
+
+        .n-cta {
+            border: 1px solid var(--border2);
+            color: var(--g2);
+            padding: 9px 24px;
+            font-family: var(--FT);
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-decoration: none;
+            transition: all .3s;
+        }
+
+        .n-cta:hover {
+            background: var(--g1);
+            color: var(--void)
+        }
+
+        /* ── HERO SLIDER (CINEMATIC) ── */
+        .hero {
+            height: 100vh;
+            min-height: 700px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-slides {
+            position: absolute;
+            inset: 0;
+            background: #000;
+            overflow: hidden;
+        }
+
+        .hero-slide {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 2s ease-in-out, transform 8s ease-in-out;
+            transform: scale(1.05);
+        }
+
+        .hero-slide.active {
+            opacity: 0.6;
+            transform: scale(1);
+        }
+
+        .hero-ov {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(160deg, rgba(3, 2, 5, .85) 0%, rgba(3, 2, 5, .3) 55%, rgba(3, 2, 5, .9) 100%);
+        }
+
+        .hero-gline {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--g2), transparent);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+
+            0%,
+            100% {
+                opacity: .4
+            }
+
+            50% {
+                opacity: 1
+            }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 820px;
+            padding: 0 28px
+        }
+
+        .h-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            font-family: var(--FT);
+            font-size: 9px;
+            letter-spacing: 5px;
+            color: var(--g2);
+            margin-bottom: 28px;
+            opacity: 0;
+        }
+
+        .h-eyebrow::before,
+        .h-eyebrow::after {
+            content: '';
+            width: 22px;
+            height: 1px;
+            background: var(--g2);
+            opacity: .5
+        }
+
+        .h-title-ar {
+            font-family: var(--FA);
+            font-size: clamp(56px, 10vw, 110px);
+            font-weight: 700;
+            color: var(--white);
+            line-height: .95;
+            letter-spacing: 2px;
+            opacity: 0;
+            margin-bottom: 10px;
+            text-shadow: 0 0 80px rgba(184, 134, 11, .3);
+        }
+
+        .h-title-en {
+            font-family: var(--FE);
+            font-size: clamp(18px, 2.8vw, 30px);
+            font-weight: 300;
+            font-style: italic;
+            color: var(--g2);
+            letter-spacing: 5px;
+            opacity: 0;
+            margin-bottom: 28px;
+        }
+
+        .h-divider {
+            width: 60px;
+            height: 1px;
+            background: var(--g2);
+            margin: 0 auto 28px;
+            opacity: 0;
+        }
+
+        .h-sub {
+            font-family: var(--FT);
+            font-size: clamp(13px, 1.5vw, 16px);
+            color: var(--smoke);
+            font-weight: 200;
+            letter-spacing: 1.5px;
+            line-height: 2.1;
+            opacity: 0;
+            margin-bottom: 44px;
+        }
+
+        .h-btns {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+            opacity: 0
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--g1), var(--g2), var(--g1));
+            color: var(--void);
+            padding: 15px 44px;
+            font-family: var(--FT);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-decoration: none;
+            transition: all .35s;
+            clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 40px rgba(184, 134, 11, .4);
+            filter: brightness(1.1)
+        }
+
+        .btn-outline {
+            border: 1px solid var(--border2);
+            color: var(--g2);
+            padding: 15px 44px;
+            font-family: var(--FT);
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-decoration: none;
+            transition: all .35s;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--g2);
+            background: rgba(184, 134, 11, .1)
+        }
+
+        .scroll-ind {
+            position: absolute;
+            bottom: 26px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            animation: bob 2.2s ease-in-out infinite;
+        }
+
+        .scroll-ind span {
+            font-size: 8px;
+            letter-spacing: 4px;
+            color: var(--g2);
+            opacity: .7
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 40px;
+            background: linear-gradient(var(--g2), transparent)
+        }
+
+        @keyframes bob {
+
+            0%,
+            100% {
+                transform: translateX(-50%) translateY(0)
+            }
+
+            50% {
+                transform: translateX(-50%) translateY(9px)
+            }
+        }
+
+        /* ── MARQUEE ── */
+        .marquee {
+            background: linear-gradient(90deg, var(--deep) 0%, #0A0818 50%, var(--deep) 100%);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 0;
+            overflow: hidden;
+        }
+
+        .mq-inner {
+            display: flex;
+            gap: 52px;
+            animation: mqscroll 32s linear infinite;
+            white-space: nowrap
+        }
+
+        @keyframes mqscroll {
+            0% {
+                transform: translateX(0)
+            }
+
+            100% {
+                transform: translateX(50%)
+            }
+        }
+
+        /* Changed to +50% for RTL */
+        .mq-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 10px;
+            letter-spacing: 3px;
+            color: var(--smoke)
+        }
+
+        .mq-ar {
+            font-family: var(--FA);
+            font-size: 14px;
+            color: var(--g2)
+        }
+
+        .mq-dot {
+            width: 3px;
+            height: 3px;
+            background: var(--g2);
+            border-radius: 50%;
+            flex-shrink: 0
+        }
+
+        /* ── SECTIONS ── */
+        .sec {
+            padding: 110px 52px
+        }
+
+        .lbl {
+            display: block;
+            font-size: 8px;
+            letter-spacing: 5px;
+            color: var(--g2);
+            margin-bottom: 14px;
+            text-transform: uppercase;
+        }
+
+        .s-ar {
+            font-family: var(--FA);
+            font-size: clamp(32px, 5vw, 56px);
+            color: var(--white);
+            margin-bottom: 8px;
+            line-height: 1.2
+        }
+
+        .s-en {
+            font-family: var(--FE);
+            font-size: clamp(18px, 2.5vw, 32px);
+            font-weight: 300;
+            font-style: italic;
+            color: var(--g2);
+            margin-bottom: 18px
+        }
+
+        .s-desc {
+            font-size: 13px;
+            line-height: 2.1;
+            color: var(--smoke);
+            max-width: 480px;
+            font-weight: 300
+        }
+
+        /* ── BILINGUAL STYLES ── */
+        .en-t {
+            display: none !important;
+        }
+        body.en .ar-t {
+            display: none !important;
+        }
+        body.en .en-t {
+            display: block !important;
+        }
+        body.en {
+            font-family: var(--FE);
+            direction: ltr;
+        }
+        
+        .en-t-inline {
+            display: none !important;
+        }
+        body.en .en-t-inline {
+            display: inline !important;
+        }
+        body.en .ar-t-inline {
+            display: none !important;
+        }
+        .ar-t-inline {
+            display: inline !important;
+        }
+
+        .lang-btn {
+            background: transparent;
+            border: 1px solid var(--border2);
+            color: var(--g2);
+            padding: 8px 16px;
+            font-family: var(--FE);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 2px;
+        }
+
+        .lang-btn:hover {
+            background: var(--g2);
+            color: var(--void);
+            border-color: var(--g2);
+        }
+
+        /* ── HORIZONTAL SCROLL ($1M EFFECT - CARDS TRACK) ── */
+        .h-wrapper {
+            background: var(--void);
+            overflow: hidden;
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 80px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .h-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 0 40px;
+        }
+
+        .hscroll-title {
+            font-family: var(--FA);
+            font-size: clamp(32px, 5vw, 54px);
+            color: var(--white);
+            margin: 10px 0;
+        }
+        
+        body.en .hscroll-title {
+            font-family: var(--FE);
+            font-weight: 300;
+        }
+
+        .hscroll-subtitle {
+            font-family: var(--FT);
+            font-size: 14px;
+            color: var(--smoke);
+            font-weight: 300;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .h-container-wrap {
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+            perspective: 2000px;
+        }
+
+        .h-container {
+            display: flex;
+            gap: 0;
+            width: max-content;
+            flex-wrap: nowrap;
+        }
+
+        .h-card {
+            flex: 0 0 35vw;
+            height: 85vh;
+            background: #000;
+            border: none;
+            border-radius: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .h-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 50%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .h-card-img-wrap {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .h-card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .h-card:hover .h-card-img {
+            transform: scale(1.05);
+        }
+
+        .h-card-badge {
+            display: none;
+        }
+
+        .h-card-body {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            padding: 40px;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            text-align: right;
+            width: 100%;
+        }
+
+        .h-card-title-en {
+            font-family: var(--FT);
+            font-size: 11px;
+            color: var(--g1);
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .h-card-title-ar {
+            font-family: var(--FE);
+            font-size: 42px;
+            color: var(--white);
+            margin-bottom: 15px;
+            font-weight: 300;
+        }
+
+        .h-card-desc {
+            display: none;
+        }
+
+        .h-card-footer {
+            display: block;
+            border: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .h-card-price {
+            font-family: var(--FA);
+            color: var(--g1);
+            font-size: 16px;
+        }
+
+        .h-card-btn {
+            display: none;
+        }
+
+        /* ── STORY SECTION ── */
+        .story-sec {
+            background: var(--deep);
+            border-bottom: 1px solid var(--border);
+            padding: 100px 52px;
+        }
+
+        .story-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .story-img-wrap {
+            position: relative;
+            height: 500px;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid var(--border2);
+        }
+
+        .story-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .story-img-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(3, 2, 5, 0.8), transparent);
+        }
+
+        .story-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .story-title {
+            font-family: var(--FA);
+            font-size: clamp(32px, 4vw, 44px);
+            color: var(--white);
+            margin: 15px 0 25px;
+        }
+        
+        body.en .story-title {
+            font-family: var(--FE);
+            font-weight: 300;
+        }
+
+        .story-text {
+            font-family: var(--FT);
+            font-size: 15px;
+            color: var(--smoke);
+            line-height: 1.8;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        .story-details {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .story-detail-item {
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+        }
+
+        .story-icon {
+            font-size: 20px;
+            color: var(--g2);
+        }
+
+        .story-detail-item h4 {
+            font-family: var(--FT);
+            font-size: 14px;
+            color: var(--white);
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .story-detail-item p {
+            font-family: var(--FT);
+            font-size: 13px;
+            color: var(--smoke);
+            font-weight: 300;
+        }
+
+        @media(max-width: 960px) {
+            .story-grid {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+            .story-sec {
+                padding: 60px 20px;
+            }
+            .story-img-wrap {
+                height: 350px;
+            }
+            .h-card {
+                flex: 0 0 320px;
+                height: 480px;
+            }
+            .h-card-img-wrap {
+                height: 220px;
+            }
+        }
+
+        /* ── 3D MODEL SECTION ── */
+        .model-sec {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: var(--deep);
+            padding: 0;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .model-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(184, 134, 11, 0.1) 0%, transparent 70%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #particle-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .model-info {
+            padding: 90px 64px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            height: 100%;
+        }
+
+        .model-info-block {
+            position: absolute;
+            inset: 0;
+            padding: 90px 64px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .model-info-block.inactive {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(20px);
+        }
+
+        /* ── VIDEO SECTION ── */
+        .video-sec {
+            position: relative;
+            overflow: hidden;
+            height: 80vh;
+            min-height: 560px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-bg {
+            position: absolute;
+            inset: 0;
+            background: #000
+        }
+
+        .video-bg video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: .6
+        }
+
+        .video-ov {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(160deg, rgba(3, 2, 5, .85), rgba(3, 2, 5, .4) 50%, rgba(3, 2, 5, .8));
+        }
+
+        .video-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 700px;
+            padding: 0 28px
+        }
+
+        .video-content .s-ar {
+            font-size: clamp(36px, 6vw, 72px);
+            text-shadow: 0 0 60px rgba(184, 134, 11, .4)
+        }
+
+        .video-content .s-desc {
+            margin: 0 auto 40px;
+            max-width: 460px
+        }
+
+        /* ── REVIEWS ── */
+        .rev-sec {
+            background: transparent;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .rgrid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            max-width: 1180px;
+            margin: 64px auto 0;
+            perspective: 1500px;
+        }
+
+        .rcard {
+            background: rgba(13, 11, 24, 0.5);
+            padding: 40px 30px;
+            text-align: right;
+            border-top: 1px solid rgba(218, 165, 32, 0.3);
+            border-bottom: 1px solid rgba(255,255,255, 0.05);
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(24px);
+            transform-style: preserve-3d;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            transition: border-top-color 0.4s, box-shadow 0.4s;
+        }
+
+        .rcard:hover {
+            border-top-color: var(--g1);
+            box-shadow: 0 25px 50px rgba(218, 165, 32, 0.15);
+        }
+
+        .rcard::before {
+            content: '"';
+            font-family: var(--FA);
+            font-size: 100px;
+            color: rgba(184, 134, 11, .06);
+            position: absolute;
+            top: -8px;
+            right: 8px;
+            line-height: 1;
+            pointer-events: none;
+        }
+
+        .r-stars {
+            color: var(--g2);
+            font-size: 14px;
+            letter-spacing: 3px;
+            margin-bottom: 18px
+        }
+
+        .r-txt {
+            font-family: var(--FA);
+            font-size: 15px;
+            line-height: 1.9;
+            color: rgba(240, 235, 224, .65);
+            margin-bottom: 20px
+        }
+
+        .r-prod {
+            font-size: 8px;
+            letter-spacing: 3px;
+            color: var(--g2);
+            margin-bottom: 10px
+        }
+
+        .r-name {
+            font-family: var(--FA);
+            font-size: 14px;
+            color: var(--white);
+            font-weight: 700
+        }
+
+        .r-loc {
+            font-size: 10px;
+            color: var(--smoke);
+            margin-top: 4px
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            background: var(--void);
+            border-top: 1px solid var(--border);
+            padding: 72px 52px 30px
+        }
+
+        .fg {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 52px;
+            margin-bottom: 52px
+        }
+
+        .f-logo-ar {
+            font-family: var(--FA);
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--g2);
+            margin-bottom: 4px
+        }
+
+        .f-logo-en {
+            font-family: var(--FE);
+            font-size: 11px;
+            font-style: italic;
+            letter-spacing: 4px;
+            color: var(--smoke);
+            margin-bottom: 16px
+        }
+
+        .f-desc {
+            font-size: 11px;
+            line-height: 1.9;
+            color: rgba(240, 235, 224, .32);
+            margin-bottom: 22px
+        }
+
+        .f-contact {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 22px
+        }
+
+        .f-contact a {
+            font-size: 11px;
+            color: var(--smoke);
+            text-decoration: none;
+            transition: color .3s
+        }
+
+        .f-contact a:hover {
+            color: var(--g2)
+        }
+
+        .fct {
+            font-size: 8px;
+            letter-spacing: 4px;
+            color: var(--g2);
+            margin-bottom: 18px
+        }
+
+        .flinks {
+            list-style: none
+        }
+
+        .flinks li {
+            margin-bottom: 10px
+        }
+
+        .flinks a {
+            font-size: 12px;
+            color: rgba(240, 235, 224, .35);
+            text-decoration: none;
+            transition: color .3s
+        }
+
+        .flinks a:hover {
+            color: var(--g2)
+        }
+
+        .fbot {
+            border-top: 1px solid var(--border);
+            padding-top: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px
+        }
+
+        .f-copy {
+            font-size: 9px;
+            color: rgba(240, 235, 224, .2);
+            letter-spacing: 1.5px
+        }
+
+        /* ── WA FLOAT & POPUP ── */
+        .waf {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 999;
+            width: 58px;
+            height: 58px;
+            background: #25D366;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            animation: wapulse 2.8s infinite;
+            transition: transform .3s;
+            box-shadow: 0 4px 24px rgba(37, 211, 102, .35);
+        }
+
+        .waf:hover {
+            transform: scale(1.1)
+        }
+
+        .waf svg {
+            width: 28px;
+            height: 28px;
+            fill: white
+        }
+
+        @keyframes wapulse {
+
+            0%,
+            100% {
+                box-shadow: 0 4px 24px rgba(37, 211, 102, .35)
+            }
+
+            50% {
+                box-shadow: 0 4px 42px rgba(37, 211, 102, .68), 0 0 0 8px rgba(37, 211, 102, .08)
+            }
+        }
+
+        .wpop {
+            position: fixed;
+            bottom: 102px;
+            left: 30px;
+            z-index: 998;
+            background: var(--deep);
+            border: 1px solid var(--border);
+            padding: 22px;
+            width: 276px;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: all .4s;
+            pointer-events: none;
+        }
+
+        .wpop.on {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all
+        }
+
+        .wp-t {
+            font-family: var(--FA);
+            font-size: 18px;
+            color: var(--white);
+            margin-bottom: 6px
+        }
+
+        .wp-d {
+            font-size: 12px;
+            color: var(--smoke);
+            line-height: 1.7;
+            margin-bottom: 16px
+        }
+
+        .wp-btn {
+            display: block;
+            text-align: center;
+            background: #25D366;
+            color: white;
+            padding: 11px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background .3s
+        }
+
+        .wp-btn:hover {
+            background: #1fb85a
+        }
+
+        .wp-x {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: none;
+            border: none;
+            color: var(--smoke);
+            font-size: 15px;
+            cursor: pointer;
+            opacity: .5;
+            transition: opacity .3s
+        }
+
+        .wp-x:hover {
+            opacity: 1
+        }
+
+        /* ── ANIM ── */
+        .fu {
+            opacity: 0;
+            transform: translateY(36px)
+        }
+
+        .fi {
+            opacity: 0
+        }
+
+        /* ── MOBILE ── */
+        @media(max-width:960px) {
+            nav {
+                padding: 16px 20px
+            }
+
+            .nl {
+                display: none
+            }
+
+            .sec {
+                padding: 72px 20px
+            }
+
+            .model-sec {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr 1fr;
+                height: 100vh;
+            }
+
+            .model-info {
+                padding: 20px;
+                order: 2;
+            }
+
+            .model-info-block {
+                padding: 20px;
+            }
+
+            .rgrid {
+                grid-template-columns: 1fr
+            }
+
+            .fg {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .h-panel-content {
+                margin: 0 20px;
+                padding: 1.5rem;
+            }
+        }
+
+        @media(max-width:600px) {
+            .h-btns {
+                flex-direction: column;
+                align-items: center
+            }
+
+            .fg {
+                grid-template-columns: 1fr
+            }
+
+            .waf,
+            .wpop {
+                left: 16px;
+                bottom: 20px;
+            }
+
+            .wpop {
+                bottom: 90px;
+                width: calc(100vw - 32px)
+            }
+        }
+
+        /* ── LUXURY BAKHOOR SECTION (IMAGE 2) ── */
+        .bakhoor-sec {
+            display: flex;
+            background: #03030A;
+            padding: 100px 52px;
+            gap: 60px;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .bakhoor-content {
+            flex: 1;
+            padding-right: 40px;
+        }
+
+        html[dir="ltr"] .bakhoor-content {
+            padding-right: 0;
+            padding-left: 40px;
+        }
+
+        .bakhoor-subtitle {
+            font-family: var(--FA);
+            font-size: 14px;
+            color: var(--g1);
+            margin-bottom: 10px;
+        }
+
+        .bakhoor-title {
+            font-family: var(--FE);
+            font-size: 56px;
+            color: var(--white);
+            margin-bottom: 20px;
+            font-weight: 300;
+        }
+
+        .bakhoor-title span {
+            color: var(--g1);
+            font-style: italic;
+            font-family: var(--FE);
+        }
+
+        .bakhoor-desc {
+            font-family: var(--FA);
+            font-size: 16px;
+            color: var(--smoke);
+            margin-bottom: 50px;
+            line-height: 1.6;
+        }
+
+        .b-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .b-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            transition: background 0.3s;
+        }
+        
+        .b-item:first-child {
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .b-item:hover {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .b-price {
+            font-family: var(--FA);
+            color: var(--g1);
+            font-size: 16px;
+            width: 100px;
+        }
+
+        .b-info {
+            flex: 1;
+            text-align: right;
+            padding-right: 20px;
+        }
+
+        html[dir="ltr"] .b-info {
+            text-align: left;
+            padding-right: 0;
+            padding-left: 20px;
+        }
+
+        .b-title {
+            font-family: var(--FE);
+            color: var(--white);
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .b-sub {
+            font-family: var(--FT);
+            color: var(--smoke);
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        .b-img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+        }
+
+        .bakhoor-image-wrap {
+            flex: 1;
+            height: 800px;
+        }
+
+        .bakhoor-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ── FINAL CTA BANNER (IMAGE 3) ── */
+        .cta-banner {
+            position: relative;
+            height: 60vh;
+            min-height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .cta-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.4;
+        }
+
+        .cta-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .cta-title {
+            font-family: var(--FA);
+            font-size: 64px;
+            color: var(--white);
+            margin-bottom: 15px;
+        }
+
+        .cta-title span {
+            color: var(--g1);
+            font-style: italic;
+        }
+
+        .cta-subtitle {
+            font-family: var(--FA);
+            font-size: 18px;
+            color: var(--smoke);
+            margin-bottom: 40px;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .btn-solid-gold {
+            background: var(--g1);
+            color: #000;
+            padding: 16px 40px;
+            font-family: var(--FA);
+            font-size: 16px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.3s, background 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-solid-gold:hover {
+            transform: scale(1.05);
+            background: var(--g2);
+        }
+
+        .btn-outline-dark {
+            border: 1px solid rgba(255,255,255,0.2);
+            color: var(--white);
+            padding: 16px 40px;
+            font-family: var(--FA);
+            font-size: 16px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .btn-outline-dark:hover {
+            border-color: var(--white);
+            background: rgba(255,255,255,0.05);
+        }
+        
+        @media (max-width: 900px) {
+            .bakhoor-sec { flex-direction: column; padding: 60px 24px; }
+            .bakhoor-image-wrap { height: 400px; width: 100%; }
+            .bakhoor-content { padding-right: 0 !important; padding-left: 0 !important; }
+            .cta-title { font-size: 40px; }
+            .cta-buttons { flex-direction: column; }
+        }
+        /* ── OLFACTORY PYRAMID ── */
+        .notes-sec {
+            position: relative;
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, rgba(184, 134, 11, 0.05) 0%, var(--void) 70%);
+            overflow: hidden;
+            border-top: 1px solid rgba(255,255,255,0.03);
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            padding: 100px 24px;
+        }
+
+        .notes-container {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .notes-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .n-title {
+            font-family: var(--FA);
+            font-size: clamp(32px, 5vw, 48px);
+            color: var(--white);
+            margin-top: 15px;
+        }
+        body.en .n-title {
+            font-family: var(--FE);
+            font-weight: 300;
+        }
+
+        .notes-pyramid {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            position: relative;
+        }
+
+        /* Vertical spine */
+        .notes-pyramid::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 1px;
+            background: linear-gradient(to bottom, rgba(201,168,76,0) 0%, var(--g1) 50%, rgba(201,168,76,0) 100%);
+            transform: translateX(-50%);
+            opacity: 0.3;
+        }
+
+        .note-tier {
+            display: flex;
+            align-items: center;
+            position: relative;
+            width: 100%;
+        }
+
+        /* LTR / RTL Flip for alternating layout */
+        .note-tier:nth-child(odd) { justify-content: flex-end; padding-left: 50%; }
+        .note-tier:nth-child(even) { justify-content: flex-start; padding-right: 50%; text-align: left; }
+        html[dir="rtl"] .note-tier:nth-child(even) { text-align: right; }
+
+        .n-content {
+            padding: 0 40px;
+            width: 100%;
+            position: relative;
+        }
+
+        .note-tier:nth-child(odd) .n-content::before {
+            content: ''; position: absolute; left: 0; top: 50%; width: 40px; height: 1px; background: var(--g1); transform: translateY(-50%); opacity: 0.3; transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s;
+        }
+        html[dir="rtl"] .note-tier:nth-child(odd) .n-content::before { left: auto; right: 0; }
+
+        .note-tier:nth-child(even) .n-content::before {
+            content: ''; position: absolute; right: 0; top: 50%; width: 40px; height: 1px; background: var(--g1); transform: translateY(-50%); opacity: 0.3; transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s;
+        }
+        html[dir="rtl"] .note-tier:nth-child(even) .n-content::before { right: auto; left: 0; }
+
+        /* Hover Enhancements */
+        .note-tier { transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); cursor: default; }
+        .note-tier:hover { transform: scale(1.02); }
+        .note-tier:hover .n-content::before { width: 70px; opacity: 0.8; background: var(--g2); }
+
+
+        .n-label {
+            font-family: var(--FA);
+            font-size: 22px;
+            color: var(--g1);
+            margin-bottom: 8px;
+        }
+        body.en .n-label { font-family: var(--FE); font-weight: 400; letter-spacing: 2px; }
+
+        .n-desc {
+            font-family: var(--FT);
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--smoke);
+            font-weight: 300;
+        }
+
+        @media (max-width: 768px) {
+            .notes-pyramid::before { left: 20px; }
+            html[dir="rtl"] .notes-pyramid::before { left: auto; right: 20px; }
+            .note-tier:nth-child(odd), .note-tier:nth-child(even) { padding-left: 40px; padding-right: 0; text-align: left; justify-content: flex-start; }
+            html[dir="rtl"] .note-tier:nth-child(odd), html[dir="rtl"] .note-tier:nth-child(even) { padding-right: 40px; padding-left: 0; text-align: right; }
+            .note-tier:nth-child(odd) .n-content::before, .note-tier:nth-child(even) .n-content::before { left: 0; width: 20px; right: auto; }
+            html[dir="rtl"] .note-tier:nth-child(odd) .n-content::before, html[dir="rtl"] .note-tier:nth-child(even) .n-content::before { right: 0; left: auto; }
+            .n-content { padding: 0 0 0 10px; }
+            html[dir="rtl"] .n-content { padding: 0 10px 0 0; }
+        }
+        /* ── PRELOADER ── */
+        .preloader {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background-color: var(--void);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .preloader-content {
+            text-align: center;
+            color: var(--g1);
+        }
+        .preloader-title {
+            font-size: 32px;
+            font-family: var(--FA);
+            margin-bottom: 20px;
+            opacity: 0;
+        }
+        body.en .preloader-title {
+            font-family: var(--FE);
+            letter-spacing: 4px;
+        }
+        .preloader-counter {
+            font-family: var(--FE);
+            font-size: 14px;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            opacity: 0;
+        }
+        .preloader-bar-wrap {
+            width: 200px;
+            height: 1px;
+            background: rgba(255,255,255,0.1);
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+        }
+        .preloader-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 0%;
+            background: var(--g1);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- PRELOADER -->
+    <div class="preloader" id="preloader">
+        <div class="preloader-content">
+            <div class="preloader-title">
+                <span class="ar-t">عود الزبارة</span>
+                <span class="en-t">OUD AL ZUBARAH</span>
+            </div>
+            <div class="preloader-counter" id="preloader-counter">0%</div>
+            <div class="preloader-bar-wrap">
+                <div class="preloader-bar" id="preloader-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grain"></div>
+    <div class="ambient">
+        <div class="blob b1"></div>
+        <div class="blob b2"></div>
+        <div class="blob b3"></div>
+    </div>
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-ring" id="cursor-ring"></div>
+
+    <!-- NAV -->
+    <nav id="nav">
+        <a href="#" class="logo-wrap">
+            <div class="logo-ar">عود الزبارة</div>
+            <div class="logo-en">OUD AL ZUBARAH</div>
+        </a>
+        <ul class="nl">
+            <li><a href="#collection"><span class="ar-t">المجموعة</span><span class="en-t">Collection</span></a></li>
+            <li><a href="#three-d-experience"><span class="ar-t">التجربة الثلاثية</span><span class="en-t">3D Experience</span></a></li>
+            <li><a href="#reviews"><span class="ar-t">الآراء</span><span class="en-t">Reviews</span></a></li>
+            <li><a href="#story"><span class="ar-t">القصة</span><span class="en-t">Story</span></a></li>
+        </ul>
+        <div style="display: flex; align-items: center; gap: 14px;">
+            <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
+            <a href="https://wa.me/97460082223?text=السلام%20عليكم،%20أريد%20الاستفسار" class="n-cta" target="_blank">
+                <span class="ar-t">تواصل معنا</span>
+                <span class="en-t">Contact Us</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- HERO MULTI-IMAGE SLIDER -->
+    <div class="hero">
+        <div class="hero-slides" id="hero-slider">
+            <div class="hero-slide active"
+                style="background-image: url('https://images.unsplash.com/photo-1615529182904-14819c35db37?w=1600&q=80')">
+            </div>
+            <div class="hero-slide"
+                style="background-image: url('https://images.unsplash.com/photo-1594035910387-fea47794261f?w=1600&q=80')">
+            </div>
+            <div class="hero-slide"
+                style="background-image: url('https://images.unsplash.com/photo-1547887537-6158d64c35b3?w=1600&q=80')">
+            </div>
+            <div class="hero-slide"
+                style="background-image: url('https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=1600&q=80')">
+            </div>
+        </div>
+        <div class="hero-ov"></div>
+        <div class="hero-gline"></div>
+        <div class="hero-content">
+            <div class="h-eyebrow" id="heyebrow">
+                <span class="ar-t">بورتو أرابيا · اللؤلؤة · الدوحة · قطر</span>
+                <span class="en-t">Porto Arabia · The Pearl · Doha · Qatar</span>
+            </div>
+            <h1 class="h-title-ar" id="htar">
+                <span class="ar-t">عُود الزُّبَارَة</span>
+                <span class="en-t" style="font-family: var(--FE); font-weight: 300;">OUD AL ZUBARAH</span>
+            </h1>
+            <div class="h-divider" id="hdiv"></div>
+            <p class="h-sub" id="hsub">
+                <span class="ar-t">الجوهر الحقيقي للفخامة المطلقة<br>عطور وبخور تصنع لحظات لا تُنسى</span>
+                <span class="en-t">The True Essence of Absolute Luxury<br>Perfumes & Incense Crafting Unforgettable Moments</span>
+            </p>
+            <div class="h-btns" id="hbtns">
+                <a href="#collection" class="btn-gold">
+                    <span class="ar-t">استكشف المجموعة</span>
+                    <span class="en-t">Explore Collection</span>
+                </a>
+                <a href="https://wa.me/97460082223" class="btn-outline" target="_blank">
+                    <span class="ar-t">احجز استشارتك</span>
+                    <span class="en-t">Book Consultation</span>
+                </a>
+            </div>
+        </div>
+        <div class="scroll-ind">
+            <span>
+                <span class="ar-t">اكتشف</span>
+                <span class="en-t">Discover</span>
+            </span>
+            <div class="scroll-line"></div>
+        </div>
+    </div>
+
+    <!-- MARQUEE -->
+    <div class="marquee">
+        <div class="mq-inner">
+            <div class="mq-item"><span class="mq-ar">✦</span> <span class="ar-t-inline">دهن العود الكمبودي</span><span class="en-t-inline">Cambodian Oud Oil</span></div>
+            <div class="mq-item"><span class="mq-dot"></span> <span class="ar-t-inline">بخور فاخر</span><span class="en-t-inline">Premium Bakhoor</span></div>
+            <div class="mq-item"><span class="mq-ar">✦</span> <span class="ar-t-inline">هدايا راقية</span><span class="en-t-inline">Luxury Gift Sets</span></div>
+            <div class="mq-item"><span class="mq-dot"></span> <span class="ar-t-inline">بورتو أرابيا · الدوحة</span><span class="en-t-inline">Porto Arabia · Doha</span></div>
+            <div class="mq-item"><span class="mq-ar">✦</span> <span class="ar-t-inline">قطرية 100٪</span><span class="en-t-inline">100% Qatari</span></div>
+            <div class="mq-item"><span class="mq-dot"></span> <span class="ar-t-inline">تقييم 5.0 ★</span><span class="en-t-inline">5.0 ★ Rating</span></div>
+            <!-- repeat -->
+            <div class="mq-item"><span class="mq-ar">✦</span> <span class="ar-t-inline">دهن العود الكمبودي</span><span class="en-t-inline">Cambodian Oud Oil</span></div>
+            <div class="mq-item"><span class="mq-dot"></span> <span class="ar-t-inline">بخور فاخر</span><span class="en-t-inline">Premium Bakhoor</span></div>
+            <div class="mq-item"><span class="mq-ar">✦</span> <span class="ar-t-inline">هدايا راقية</span><span class="en-t-inline">Luxury Gift Sets</span></div>
+            <div class="mq-item"><span class="mq-dot"></span> <span class="ar-t-inline">بورتو أرابيا · الدوحة</span><span class="en-t-inline">Porto Arabia · Doha</span></div>
+            <div class="mq-item"><span class="mq-ar">✦</span> <span class="ar-t-inline">قطرية 100٪</span><span class="en-t-inline">100% Qatari</span></div>
+            <div class="mq-item"><span class="mq-dot"></span> <span class="ar-t-inline">تقييم 5.0 ★</span><span class="en-t-inline">5.0 ★ Rating</span></div>
+        </div>
+    </div>
+
+    <!-- OLFACTORY JOURNEY SECTION -->
+    <section class="notes-sec sec" id="notes">
+        <div class="notes-container">
+            <div class="notes-header fu">
+                <span class="lbl"><span class="ar-t">الهرم العطري</span><span class="en-t">Olfactory Pyramid</span></span>
+                <h2 class="n-title"><span class="ar-t">رحلة الحواس</span><span class="en-t">Journey of Senses</span></h2>
+            </div>
+            
+            <div class="notes-pyramid">
+                <div class="note-tier n-top">
+                    <div class="n-line"></div>
+                    <div class="n-content fi">
+                        <h4 class="n-label"><span class="ar-t">مقدمة العطر (القمة)</span><span class="en-t">Top Notes</span></h4>
+                        <p class="n-desc"><span class="ar-t">زعفران ملكي، برغموت إيطالي، فلفل وردي</span><span class="en-t">Royal Saffron, Italian Bergamot, Pink Pepper</span></p>
+                    </div>
+                </div>
+                
+                <div class="note-tier n-heart">
+                    <div class="n-line"></div>
+                    <div class="n-content fi" style="transition-delay: 0.2s">
+                        <h4 class="n-label"><span class="ar-t">قلب العطر (النبض)</span><span class="en-t">Heart Notes</span></h4>
+                        <p class="n-desc"><span class="ar-t">ورد طائفي، عود كمبودي معتق، زهور بيضاء</span><span class="en-t">Taif Rose, Aged Cambodian Oud, White Florals</span></p>
+                    </div>
+                </div>
+                
+                <div class="note-tier n-base">
+                    <div class="n-line"></div>
+                    <div class="n-content fi" style="transition-delay: 0.4s">
+                        <h4 class="n-label"><span class="ar-t">قاعدة العطر (الجذور)</span><span class="en-t">Base Notes</span></h4>
+                        <p class="n-desc"><span class="ar-t">عنبر خالص، مسك أبيض، خشب الصندل، باتشولي</span><span class="en-t">Pure Amber, White Musk, Sandalwood, Patchouli</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3D MODEL SECTION (PARTICLE MORPHING) -->
+    <section class="model-sec" id="three-d-experience">
+        <div class="model-info">
+            <!-- State 1: Perfume Bottle -->
+            <div class="model-info-block" id="model-info-1">
+                <span class="lbl">
+                    <span class="ar-t">تجربة ثلاثية الأبعاد</span>
+                    <span class="en-t">3D Experience</span>
+                </span>
+                <div class="s-ar">
+                    <span class="ar-t">التصميم المتقن</span>
+                    <span class="en-t">Masterpiece Design</span>
+                </div>
+                <p class="s-desc" style="margin-top: 20px;">
+                    <span class="ar-t">كل زجاجة عطر لدينا هي تحفة فنية بحد ذاتها، مصممة بدقة لتعكس الفخامة والأصالة. اكتشف تفاصيل الزجاجة التي تتشكل من آلاف الجسيمات المضيئة.</span>
+                    <span class="en-t">Every bottle of our perfume is a masterpiece, crafted to reflect heritage and luxury. Experience the bottle shape dynamically formed by thousands of illuminated particles.</span>
+                </p>
+                <div style="margin-top: 40px;">
+                    <a href="#collection" class="btn-gold">
+                        <span class="ar-t">تصفح المنتجات</span>
+                        <span class="en-t">Browse Collection</span>
+                    </a>
+                </div>
+            </div>
+            <!-- State 2: Oud Wood (I know your imagination is perfect) -->
+            <div class="model-info-block inactive" id="model-info-2">
+                <span class="lbl">
+                    <span class="ar-t">أصالة العود</span>
+                    <span class="en-t">Pure Oud Heritage</span>
+                </span>
+                <div class="s-ar">
+                    <span class="ar-t">أعلم أن مخيلتك مثالية</span>
+                    <span class="en-t">I know your imagination is perfect.</span>
+                </div>
+                <p class="s-desc" style="margin-top: 20px;">
+                    <span class="ar-t">عندما يمتزج سحر الطبيعة بروح الأصالة، تتجلى التفاصيل الخشبية للعود الفاخر لتلامس الحواس. رحلة عطرية تعبر الحدود لتخاطب ذوقك الرفيع.</span>
+                    <span class="en-t">Where nature's magic merges with authentic spirit, the organic wooden details of premium Oud are revealed. A fragrant journey designed to speak to your perfect imagination.</span>
+                </p>
+                <div style="margin-top: 40px;">
+                    <a href="#collection" class="btn-outline">
+                        <span class="ar-t">اكتشف التفاصيل</span>
+                        <span class="en-t">Discover Details</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="model-container">
+            <canvas id="particle-canvas"></canvas>
+        </div>
+    </section>
+
+    <!-- THE $1M HORIZONTAL SCROLL -->
+    <section class="h-wrapper" id="collection">
+        <div class="h-header">
+            <span class="lbl">
+                <span class="ar-t">المجموعة الحصرية</span>
+                <span class="en-t">Exclusive Collection</span>
+            </span>
+            <h2 class="hscroll-title">
+                <span class="ar-t">روائع عود الزبارة</span>
+                <span class="en-t">Masterpieces of Oud Al Zubarah</span>
+            </h2>
+            <p class="hscroll-subtitle">
+                <span class="ar-t">تصفح مجموعتنا المختارة من العطور الراقية والعود الفاخر المستوحى من التراث القطري الأصيل.</span>
+                <span class="en-t">Browse our curated selection of luxury fragrances and premium oud, inspired by authentic Qatari heritage.</span>
+            </p>
+        </div>
+        <div class="h-container-wrap">
+            <div class="h-container" id="h-container">
+                <!-- Card 1: Hair & Body Perfume -->
+                <div class="h-card">
+                    <span class="h-card-badge">Best Seller</span>
+                    <div class="h-card-img-wrap">
+                        <img src="https://images.unsplash.com/photo-1616949755610-8c9bbc08f138?w=600&q=80" alt="Hair & Body Perfume" class="h-card-img">
+                    </div>
+                    <div class="h-card-body">
+                        <div>
+                            <h3 class="h-card-title-ar">عطور الشعر والجسم</h3>
+                            <h4 class="h-card-title-en">Hair & Body Perfume</h4>
+                            <p class="h-card-desc">
+                                <span class="ar-t">مزيج عطري خفيف ومنعش يمنح شعرك وجسدك إشراقة ساحرة تدوم طويلاً مع حماية فائقة.</span>
+                                <span class="en-t">A light and refreshing fragrance mist that gives your hair and body a charming, long-lasting glow.</span>
+                            </p>
+                        </div>
+                        <div class="h-card-footer">
+                            <span class="h-card-price">350 QAR</span>
+                            <a href="https://wa.me/97460082223?text=أريد%20طلب%20عطور%20الشعر%20والجسم" target="_blank" class="h-card-btn">
+                                <span class="ar-t">اطلب الآن ←</span>
+                                <span class="en-t">Order Now →</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Zubarah Musk -->
+                <div class="h-card">
+                    <span class="h-card-badge">Exclusive</span>
+                    <div class="h-card-img-wrap">
+                        <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600&q=80" alt="Zubarah Musk" class="h-card-img">
+                    </div>
+                    <div class="h-card-body">
+                        <div>
+                            <h3 class="h-card-title-ar">مسك الزبارة</h3>
+                            <h4 class="h-card-title-en">Zubarah Musk</h4>
+                            <p class="h-card-desc">
+                                <span class="ar-t">أنقى أنواع المسك الأبيض الفاخر الممزوج بلمسات من الورد والبودرة الفرنسية لإحساس بالنظافة والانتعاش.</span>
+                                <span class="en-t">The purest premium white musk blended with hints of rose and French powder for ultimate freshness.</span>
+                            </p>
+                        </div>
+                        <div class="h-card-footer">
+                            <span class="h-card-price">420 QAR</span>
+                            <a href="https://wa.me/97460082223?text=أريد%20طلب%20مسك%20الزبارة" target="_blank" class="h-card-btn">
+                                <span class="ar-t">اطلب الآن ←</span>
+                                <span class="en-t">Order Now →</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Indian Oud Oil -->
+                <div class="h-card">
+                    <span class="h-card-badge">Royal</span>
+                    <div class="h-card-img-wrap">
+                        <img src="https://images.unsplash.com/photo-1547887537-6158d64c35b3?w=600&q=80" alt="Indian Oud Oil" class="h-card-img">
+                    </div>
+                    <div class="h-card-body">
+                        <div>
+                            <h3 class="h-card-title-ar">دهن العود الهندي</h3>
+                            <h4 class="h-card-title-en">Indian Oud Oil</h4>
+                            <p class="h-card-desc">
+                                <span class="ar-t">دهن عود هندي معتق مستخلص بالطرق التقليدية ليمنحك رائحة بخورية عميقة ودافئة تدوم لأيام.</span>
+                                <span class="en-t">Aged Indian oud oil extracted using traditional methods, offering a deep, warm, woody scent.</span>
+                            </p>
+                        </div>
+                        <div class="h-card-footer">
+                            <span class="h-card-price">750 QAR</span>
+                            <a href="https://wa.me/97460082223?text=أريد%20طلب%20دهن%20العود%20الهندي" target="_blank" class="h-card-btn">
+                                <span class="ar-t">اطلب الآن ←</span>
+                                <span class="en-t">Order Now →</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4: Cambodian Oud Oil -->
+                <div class="h-card">
+                    <span class="h-card-badge">Rare</span>
+                    <div class="h-card-img-wrap">
+                        <img src="https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=600&q=80" alt="Cambodian Oud" class="h-card-img">
+                    </div>
+                    <div class="h-card-body">
+                        <div>
+                            <h3 class="h-card-title-ar">دهن العود الكمبودي</h3>
+                            <h4 class="h-card-title-en">Cambodian Oud Oil</h4>
+                            <p class="h-card-desc">
+                                <span class="ar-t">دهن عود كمبودي سوبر يتميز بنكهته العسلية الرقيقة وفخامته الاستثنائية التي تلفت الانتباه.</span>
+                                <span class="en-t">Super Cambodian oud oil featuring sweet honey notes and exceptional luxury that turns heads.</span>
+                            </p>
+                        </div>
+                        <div class="h-card-footer">
+                            <span class="h-card-price">800 QAR</span>
+                            <a href="https://wa.me/97460082223?text=أريد%20طلب%20دهن%20العود%20الكمبودي" target="_blank" class="h-card-btn">
+                                <span class="ar-t">اطلب الآن ←</span>
+                                <span class="en-t">Order Now →</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LUXURY BAKHOOR SECTION (IMAGE 2) -->
+    <section class="bakhoor-sec">
+        <div class="bakhoor-content">
+            <div class="bakhoor-subtitle">
+                <span class="ar-t">تقاليد عربية أصيلة</span>
+                <span class="en-t">Authentic Arabian Traditions</span>
+            </div>
+            <h2 class="bakhoor-title">
+                <span class="ar-t">البخور <span>الفاخر</span></span>
+                <span class="en-t">Luxury <span>Bakhoor</span></span>
+            </h2>
+            <p class="bakhoor-desc">
+                <span class="ar-t">رائحة البيت الخليجي الأصيل – من أرقى أخشاب العود والمكونات الطبيعية الصافية</span>
+                <span class="en-t">The scent of the authentic Gulf home - from the finest oud woods and pure natural ingredients.</span>
+            </p>
+            
+            <div class="b-list">
+                <!-- Item 1 -->
+                <div class="b-item">
+                    <div class="b-price">
+                        <span class="ar-t">260 ر.ق</span>
+                        <span class="en-t">260 QAR</span>
+                    </div>
+                    <div class="b-info">
+                        <div class="b-title">Almas Bakhoor</div>
+                        <div class="b-sub">125g · Lavender + Oud · Signature blend</div>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1547887537-6158d64c35b3?w=200&q=80" alt="Almas Bakhoor" class="b-img">
+                </div>
+                <!-- Item 2 -->
+                <div class="b-item">
+                    <div class="b-price">
+                        <span class="ar-t">240 ر.ق</span>
+                        <span class="en-t">240 QAR</span>
+                    </div>
+                    <div class="b-info">
+                        <div class="b-title">Zubara Bakhoor</div>
+                        <div class="b-sub">125g · Bold & mysterious · Arabian heritage</div>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=200&q=80" alt="Zubara Bakhoor" class="b-img">
+                </div>
+                <!-- Item 3 -->
+                <div class="b-item">
+                    <div class="b-price">
+                        <span class="ar-t">350 ر.ق</span>
+                        <span class="en-t">350 QAR</span>
+                    </div>
+                    <div class="b-info">
+                        <div class="b-title">Oud Mubakhar Amber</div>
+                        <div class="b-sub">25g · Pure Oud + Royal Amber · Premium</div>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=200&q=80" alt="Oud Amber" class="b-img">
+                </div>
+                <!-- Item 4 -->
+                <div class="b-item">
+                    <div class="b-price">
+                        <span class="ar-t">180 ر.ق</span>
+                        <span class="en-t">180 QAR</span>
+                    </div>
+                    <div class="b-info">
+                        <div class="b-title">Luxury Gold Lighter</div>
+                        <div class="b-sub">Metallic gold · Refillable butane torch</div>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1616949755610-8c9bbc08f138?w=200&q=80" alt="Gold Lighter" class="b-img">
+                </div>
+            </div>
+        </div>
+        <div class="bakhoor-image-wrap">
+            <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=1000&q=80" alt="Luxury Bakhoor" class="bakhoor-image">
+        </div>
+    </section>
+
+    <!-- REVIEWS SECTION -->
+    <section class="rev-sec sec" id="reviews">
+        <span class="lbl fu">
+            <span class="ar-t">تقييمات 5 نجوم</span>
+            <span class="en-t">5-Star Reviews</span>
+        </span>
+        <div class="s-ar fu">
+            <span class="ar-t">آراء عملائنا</span>
+            <span class="en-t">Client Experiences</span>
+        </div>
+        <p class="s-desc" style="margin: 0 auto; text-align: center;">
+            <span class="ar-t">نفتخر بتقييم 5.0 على جوجل ماب بفضل ثقة عملائنا المستمرة</span>
+            <span class="en-t">Proudly rated 5.0 on Google Maps thanks to our clients' continuous trust.</span>
+        </p>
+
+        <div class="rgrid">
+            <div class="rcard fu">
+                <div class="r-stars">★★★★★</div>
+                <p class="r-txt">
+                    <span class="ar-t">"عطور فاخرة وذات قيمة عالية. دهن العود الكمبودي استثنائي — الرائحة تدوم يوماً كاملاً وتلفت الانتباه في كل مكان."</span>
+                    <span class="en-t">"Luxury fragrances of outstanding value. The Cambodian Oud Oil is exceptional — the scent lasts all day and draws compliments."</span>
+                </p>
+                <div class="r-prod">
+                    <span class="ar-t">دهن العود الكمبودي</span>
+                    <span class="en-t">Cambodian Oud Oil</span>
+                </div>
+                <div class="r-name">
+                    <span class="ar-t">عبد اللطيف م.</span>
+                    <span class="en-t">Abdul Latif M.</span>
+                </div>
+                <div class="r-loc">🇶🇦 Doha · 3m ago</div>
+            </div>
+            <div class="rcard fu">
+                <div class="r-stars">★★★★★</div>
+                <p class="r-txt">
+                    <span class="ar-t">"صندوق هدايا الزبارة كان الهدية الأجمل. التغليف فاخر جداً والمحتوى استثنائي. خدمة العملاء في بورتو أرابيا رائعة."</span>
+                    <span class="en-t">"The Zubarah gift box was the perfect present. The packaging is extremely premium and customer service at Porto Arabia is top-notch."</span>
+                </p>
+                <div class="r-prod">
+                    <span class="ar-t">صندوق الهدايا الكلاسيكي</span>
+                    <span class="en-t">Classic Gift Set</span>
+                </div>
+                <div class="r-name">
+                    <span class="ar-t">بندر العجمي</span>
+                    <span class="en-t">Bandar Al-Ajmi</span>
+                </div>
+                <div class="r-loc">🇶🇦 Qatar · 3m ago</div>
+            </div>
+            <div class="rcard fu">
+                <div class="r-stars">★★★★★</div>
+                <p class="r-txt">
+                    <span class="ar-t">"عطور أصيلة بمستوى عالمي. اشتريت البخور الفاخر وأصبح جزءاً من روتين بيتي اليومي. المنتج يستحق كل ريال."</span>
+                    <span class="en-t">"Authentic perfumes at a world-class standard. The premium incense is now part of my daily home routine. Absolutely worth it."</span>
+                </p>
+                <div class="r-prod">
+                    <span class="ar-t">مجموعة البخور الفاخر</span>
+                    <span class="en-t">Premium Incense Set</span>
+                </div>
+                <div class="r-name">
+                    <span class="ar-t">عبدالعزيز ع.</span>
+                    <span class="en-t">Abdulaziz A.</span>
+                </div>
+                <div class="r-loc">🇶🇦 Doha · 6m ago</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HERITAGE STORY & LOCATION SECTION -->
+    <section class="story-sec sec" id="story">
+        <div class="story-grid">
+            <div class="story-img-wrap fu">
+                <img src="https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?w=800&q=80" alt="Boutique Story" class="story-img">
+                <div class="story-img-overlay"></div>
+            </div>
+            <div class="story-content fu">
+                <span class="lbl">
+                    <span class="ar-t">أصالة وتراث</span>
+                    <span class="en-t">Heritage & Legacy</span>
+                </span>
+                <h2 class="story-title">
+                    <span class="ar-t">قصة عود الزبارة</span>
+                    <span class="en-t">The Story of Oud Al Zubarah</span>
+                </h2>
+                <p class="story-text">
+                    <span class="ar-t">تأسس عود الزبارة في قلب الدوحة ليعيد تعريف الفخامة الشرقية. مستلهمين من قلعة الزبارة التاريخية وتراث قطر الأصيل، نسعى لتقديم أجود أنواع العود والبخور التي تجمع بين ثقافة الأجداد واللمسات العصرية الراقية.</span>
+                    <span class="en-t">Oud Al Zubarah was founded in the heart of Doha to redefine Eastern luxury. Inspired by the historic Al Zubarah Fort and Qatar's rich heritage, we offer the finest Oud and incense, bridging ancestral traditions with sophisticated modern elegance.</span>
+                </p>
+                <div class="story-details">
+                    <div class="story-detail-item">
+                        <span class="story-icon">📍</span>
+                        <div>
+                            <h4 class="ar-t">موقع المعرض</h4>
+                            <h4 class="en-t">Boutique Location</h4>
+                            <p class="ar-t">31 بورتو أرابيا، اللؤلؤة، الدوحة، قطر</p>
+                            <p class="en-t">31 Porto Arabia Drive, The Pearl, Doha, Qatar</p>
+                        </div>
+                    </div>
+                    <div class="story-detail-item">
+                        <span class="story-icon">📞</span>
+                        <div>
+                            <h4 class="ar-t">أوقات العمل</h4>
+                            <h4 class="en-t">Opening Hours</h4>
+                            <p class="ar-t">يومياً: ١٠ صباحاً - ١٠ مساءً (الجمعة من ٤ مساءً)</p>
+                            <p class="en-t">Daily: 10 AM - 10 PM (Friday from 4 PM)</p>
+                        </div>
+                    </div>
+                </div>
+                <a href="https://maps.google.com/?q=31+Porto+Arabia+Drive,+Doha,+Qatar" target="_blank" class="btn-outline" style="margin-top: 20px; align-self: flex-start;">
+                    <span class="ar-t">عرض على الخريطة ←</span>
+                    <span class="en-t">View on Google Maps →</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <!-- FINAL CTA BANNER (IMAGE 3) -->
+    <section class="cta-banner">
+        <img src="https://images.unsplash.com/photo-1547887537-6158d64c35b3?w=1600&q=80" alt="Luxury Background" class="cta-bg">
+        <div class="cta-content">
+            <h2 class="cta-title">
+                <span class="ar-t">جاهز لتجربة <span>الفخامة؟</span></span>
+                <span class="en-t">Ready for <span>Luxury?</span></span>
+            </h2>
+            <p class="cta-subtitle">
+                <span class="ar-t">فريقنا في الدوحة جاهز - تواصل مباشرة عبر واتساب</span>
+                <span class="en-t">Our team in Doha is ready - contact us directly via WhatsApp</span>
+            </p>
+            <div class="cta-buttons">
+                <a href="https://wa.me/97460082223" target="_blank" class="btn-solid-gold">
+                    <span class="ar-t">تواصل عبر واتساب</span>
+                    <span class="en-t">Contact via WhatsApp</span>
+                </a>
+                <a href="#" class="btn-outline-dark">
+                    <span class="ar-t">زيارة الموقع</span>
+                    <span class="en-t">Visit Website</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="fg">
+            <div>
+                <div class="f-logo-ar">عود الزبارة</div>
+                <div class="f-logo-en">Oud Al Zubarah</div>
+                <p class="f-desc">
+                    <span class="ar-t">علامة قطرية فاخرة متخصصة في أجود أنواع العود، دهن العود، والبخور الشرقي الأصيل.</span>
+                    <span class="en-t">A luxury Qatari brand specializing in the finest authentic Eastern Oud, Oud oil, and premium incense.</span>
+                </p>
+                <div class="f-contact">
+                    <a href="tel:+97455677778">📞 +974 5567 7778</a>
+                    <a href="https://wa.me/97460082223" target="_blank">💬 WhatsApp</a>
+                    <a href="#">📍 31 Porto Arabia, Doha</a>
+                </div>
+            </div>
+            <div>
+                <div class="fct">
+                    <span class="ar-t">المنتجات</span>
+                    <span class="en-t">Products</span>
+                </div>
+                <ul class="flinks">
+                    <li><a href="#collection"><span class="ar-t">دهن العود</span><span class="en-t">Oud Oils</span></a></li>
+                    <li><a href="#collection"><span class="ar-t">البخور</span><span class="en-t">Incense</span></a></li>
+                    <li><a href="#collection"><span class="ar-t">عطور الجسم</span><span class="en-t">Body Mists</span></a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="fct">
+                    <span class="ar-t">معلومات</span>
+                    <span class="en-t">Information</span>
+                </div>
+                <ul class="flinks">
+                    <li><a href="#story"><span class="ar-t">قصتنا</span><span class="en-t">Our Story</span></a></li>
+                    <li><a href="#story"><span class="ar-t">الشحن والتوصيل</span><span class="en-t">Shipping & Delivery</span></a></li>
+                    <li><a href="#story"><span class="ar-t">الأسئلة الشائعة</span><span class="en-t">FAQ</span></a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="fct">
+                    <span class="ar-t">تواصل</span>
+                    <span class="en-t">Contact</span>
+                </div>
+                <ul class="flinks">
+                    <li><a href="https://wa.me/97460082223" target="_blank"><span class="ar-t">واتساب</span><span class="en-t">WhatsApp</span></a></li>
+                    <li><a href="#"><span class="ar-t">بورتو أرابيا، الدوحة</span><span class="en-t">Porto Arabia, Doha</span></a></li>
+                    <li><a href="#"><span class="ar-t">دولة قطر</span><span class="en-t">State of Qatar</span></a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="fbot">
+            <span class="f-copy">
+                <span class="ar-t">© ٢٠٢٦ عود الزبارة — جميع الحقوق محفوظة</span>
+                <span class="en-t">© 2026 Oud Al Zubarah — All Rights Reserved</span>
+            </span>
+        </div>
+    </footer>
+
+    <!-- WA FLOAT & POPUP -->
+    <a href="https://wa.me/97460082223" class="waf" target="_blank">
+        <svg viewBox="0 0 24 24">
+            <path
+                d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+        </svg>
+    </a>
+    <div class="wpop" id="wpop">
+        <button class="wp-x" id="wpx">✕</button>
+        <div class="wp-t">
+            <span class="ar-t">أهلاً بك في عود الزبارة</span>
+            <span class="en-t">Welcome to Oud Al Zubarah</span>
+        </div>
+        <p class="wp-d">
+            <span class="ar-t">فريقنا جاهز لمساعدتك في حجز استشارتك أو اختيار العطر المناسب لك.</span>
+            <span class="en-t">Our team is ready to assist you in booking a consultation or choosing your fragrance.</span>
+        </p>
+        <a href="https://wa.me/97460082223?text=السلام%20عليكم،%20أريد%20الاستفسار" class="wp-btn" target="_blank">
+            <span class="ar-t">ابدأ المحادثة ←</span>
+            <span class="en-t">Start Conversation ←</span>
+        </a>
+    </div>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Language Toggle Logic
+        function setLang(lang) {
+            const body = document.body;
+            const btn = document.getElementById("langBtn");
+            const isEn = lang === 'en';
+            if (isEn) {
+                body.classList.add("en");
+            } else {
+                body.classList.remove("en");
+            }
+            document.documentElement.setAttribute("dir", isEn ? "ltr" : "rtl");
+            btn.textContent = isEn ? "AR" : "EN";
+            localStorage.setItem('lang', isEn ? 'en' : 'ar');
+            ScrollTrigger.refresh(true);
+        }
+
+        function toggleLang() {
+            const isEn = document.body.classList.contains("en");
+            setLang(isEn ? 'ar' : 'en');
+        }
+
+        // Init Language
+        const savedLang = localStorage.getItem('lang');
+        if (savedLang === 'en') {
+            setLang('en');
+        }
+
+        // Hero Cinematic Slider Logic
+        const slides = document.querySelectorAll('.hero-slide');
+        let currentSlide = 0;
+        setInterval(() => {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }, 5000); // Change image every 5 seconds
+
+        // LENIS SMOOTH SCROLL INIT
+        const lenis = new Lenis({
+            lerp: 0.08, // Provides instant response with smooth deceleration
+            smoothWheel: true,
+            smoothTouch: false,
+            wheelMultiplier: 1.2, // Slightly faster mouse wheel
+        })
+
+        // Synchronize Lenis scrolling with GSAP's ScrollTrigger plugin
+        lenis.on('scroll', ScrollTrigger.update);
+
+        gsap.ticker.add((time) => {
+            lenis.raf(time * 1000);
+        });
+
+        gsap.ticker.lagSmoothing(0);
+        // PRELOADER & HERO ANIMATIONS
+        const counterEl = document.getElementById('preloader-counter');
+        const barEl = document.getElementById('preloader-bar');
+        const plTitle = document.querySelector('.preloader-title');
+        const plWrap = document.querySelector('.preloader-bar-wrap');
+        
+        let progress = { value: 0 };
+        gsap.to(progress, {
+            value: 100,
+            duration: 2.5,
+            ease: "power2.inOut",
+            onUpdate: () => {
+                if(counterEl) counterEl.innerHTML = Math.round(progress.value) + '%';
+                if(barEl) barEl.style.width = progress.value + '%';
+            },
+            onStart: () => {
+                gsap.to([plTitle, counterEl, plWrap], { opacity: 1, duration: 0.5, stagger: 0.2 });
+            },
+            onComplete: () => {
+                gsap.to('#preloader', {
+                    yPercent: -100,
+                    duration: 1.2,
+                    ease: "expo.inOut",
+                    delay: 0.2,
+                    onComplete: () => {
+                        // Hero Intro Animations
+                        gsap.timeline()
+                            .to('#heyebrow', { opacity: 1, duration: .7, ease: 'power2.out' })
+                            .to('#htar', { opacity: 1, y: 0, duration: .9, ease: 'power2.out' }, '-=.3')
+                            .to('#hten', { opacity: 1, y: 0, duration: .7, ease: 'power2.out' }, '-=.3')
+                            .to('#hdiv', { opacity: 1, width: 60, duration: .6, ease: 'power2.out' }, '-=.3')
+                            .to('#hsub', { opacity: 1, y: 0, duration: .7, ease: 'power2.out' }, '-=.3')
+                            .to('#hbtns', { opacity: 1, y: 0, duration: .6, ease: 'power2.out' }, '-=.2');
+                    }
+                });
+            }
+        });
+
+        // Fade up/in scroll animations
+        gsap.utils.toArray('.fu').forEach(el => {
+            gsap.to(el, {
+                opacity: 1, y: 0, duration: .9, ease: 'power2.out',
+                scrollTrigger: { trigger: el, start: 'top 88%' }
+            });
+        });
+        gsap.utils.toArray('.fi').forEach(el => {
+            gsap.to(el, {
+                opacity: 1, duration: 1, ease: 'power2.out',
+                scrollTrigger: { trigger: el, start: 'top 82%' }
+            });
+        });
+
+        // Nav solid background on scroll
+        window.addEventListener('scroll', () => {
+            document.getElementById('nav').classList.toggle('solid', scrollY > 50);
+        });
+
+        // WhatsApp Popup
+        setTimeout(() => document.getElementById('wpop').classList.add('on'), 5000);
+        document.getElementById('wpx').onclick = () => document.getElementById('wpop').classList.remove('on');
+
+        // ── THREE.JS PARTICLE MORPHING EXPERIENCE ──
+        (function() {
+            const canvas = document.getElementById('particle-canvas');
+            if (!canvas) return;
+            const container = canvas.parentElement;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+            camera.position.z = 8;
+
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            // Generate particle data
+            const particleCount = 15000;
+            const posA = [];
+            const posB = [];
+            const colA = [];
+            const colB = [];
+
+            // Helper functions for color conversion
+            function hexToRgb(hex) {
+                const r = parseInt(hex.slice(1, 3), 16) / 255;
+                const g = parseInt(hex.slice(3, 5), 16) / 255;
+                const b = parseInt(hex.slice(5, 7), 16) / 255;
+                return [r, g, b];
+            }
+
+            const goldColor1 = hexToRgb("#DAA520");
+            const goldColor2 = hexToRgb("#B8860B");
+            const goldColor3 = hexToRgb("#F5C842");
+            const bronzeColor1 = hexToRgb("#8B5A2B");
+            const bronzeColor2 = hexToRgb("#5C4033");
+            const amberColor = hexToRgb("#E3A857");
+
+            // Fill shapes
+            for (let i = 0; i < particleCount; i++) {
+                // --- SHAPE A: Perfume Bottle ---
+                let xA, yA, zA;
+                let colorA;
+                const randType = Math.random();
+
+                if (randType < 0.65) {
+                    // Flat perfume bottle body (Tom Ford style) W=1.8, H=2.8, D=1.0
+                    xA = (Math.random() - 0.5) * 1.8;
+                    yA = (Math.random() - 0.5) * 2.8 - 0.4; // shift body down slightly
+                    zA = (Math.random() - 0.5) * 0.9;
+                    
+                    // Soften the edges to look like a premium glass bottle
+                    const angle = Math.random() * Math.PI * 2;
+                    const radius = 0.8 + Math.random() * 0.1;
+                    if (Math.random() > 0.4) {
+                        xA = Math.cos(angle) * radius;
+                        zA = Math.sin(angle) * (radius * 0.55);
+                    }
+                    colorA = Math.random() > 0.4 ? goldColor1 : goldColor2;
+                } else if (randType < 0.80) {
+                    // Bottle Neck: cylinder radius 0.25, height 0.5
+                    const angle = Math.random() * Math.PI * 2;
+                    const r = Math.random() * 0.25;
+                    xA = Math.cos(angle) * r;
+                    yA = 1.0 + Math.random() * 0.5;
+                    zA = Math.sin(angle) * r;
+                    colorA = goldColor3;
+                } else {
+                    // Bottle Cap: cylinder/box W=1.0, H=0.9, D=0.8
+                    xA = (Math.random() - 0.5) * 1.0;
+                    yA = 1.5 + Math.random() * 0.9;
+                    zA = (Math.random() - 0.5) * 0.8;
+                    colorA = goldColor3;
+                }
+
+                posA.push(xA, yA, zA);
+                colA.push(colorA[0], colorA[1], colorA[2]);
+
+                // --- SHAPE B: Organic Oud Wood ---
+                let xB, yB, zB;
+                let colorB;
+
+                const yVal = (Math.random() - 0.5) * 5.0; // Y from -2.5 to 2.5
+                const radiusBase = 0.85 - (yVal * 0.08); // taper slightly at top
+                const twistAngle = yVal * 1.5 + Math.random() * Math.PI * 2;
+                
+                const noise = 0.18 * Math.sin(twistAngle * 3.0) * Math.cos(yVal * 2.0);
+                const rB = Math.max(0.1, radiusBase + noise + (Math.random() * 0.1));
+                
+                const bendX = 0.35 * Math.sin(yVal * 0.9);
+                const bendZ = 0.25 * Math.cos(yVal * 0.9);
+                
+                xB = bendX + Math.cos(twistAngle) * rB;
+                yB = yVal;
+                zB = bendZ + Math.sin(twistAngle) * rB;
+                
+                const cRand = Math.random();
+                if (cRand < 0.3) {
+                    colorB = bronzeColor1;
+                } else if (cRand < 0.65) {
+                    colorB = bronzeColor2;
+                } else {
+                    colorB = amberColor;
+                }
+
+                posB.push(xB, yB, zB);
+                colB.push(colorB[0], colorB[1], colorB[2]);
+            }
+
+            // Create Geometry
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(posA), 3));
+            geometry.setAttribute('aPositionB', new THREE.BufferAttribute(new Float32Array(posB), 3));
+            geometry.setAttribute('aColorA', new THREE.BufferAttribute(new Float32Array(colA), 3));
+            geometry.setAttribute('aColorB', new THREE.BufferAttribute(new Float32Array(colB), 3));
+
+            // Custom Shaders for Particle Morphing
+            const vertexShader = `
+                uniform float uProgress;
+                uniform float uTime;
+                attribute vec3 aPositionB;
+                attribute vec3 aColorA;
+                attribute vec3 aColorB;
+                varying vec3 vColor;
+                varying float vProgress;
+
+                void main() {
+                    vProgress = uProgress;
+                    
+                    // Linear interpolation between shapes
+                    vec3 pos = mix(position, aPositionB, uProgress);
+                    
+                    // Flip & rotate transition (360 degrees spin around Y, 90 degrees tilt around X)
+                    float angleY = uProgress * 3.14159 * 2.0;
+                    float angleX = uProgress * 3.14159 * 0.5;
+                    
+                    // Apply Y rotation
+                    float sY = sin(angleY);
+                    float cY = cos(angleY);
+                    vec3 rotated = vec3(
+                        pos.x * cY - pos.z * sY,
+                        pos.y,
+                        pos.x * sY + pos.z * cY
+                    );
+                    
+                    // Apply X rotation
+                    float sX = sin(angleX);
+                    float cX = cos(angleX);
+                    vec3 finalPos = vec3(
+                        rotated.x,
+                        rotated.y * cX - rotated.z * sX,
+                        rotated.y * sX + rotated.z * cX
+                    );
+                    
+                    // Disperse outwards in the middle of transition
+                    float dispersion = sin(uProgress * 3.14159);
+                    finalPos += normalize(finalPos + vec3(0.01)) * dispersion * 1.5;
+                    
+                    // Soft organic idle floating
+                    finalPos.x += sin(uTime * 1.2 + finalPos.y * 1.5) * 0.06;
+                    finalPos.y += cos(uTime * 1.2 + finalPos.x * 1.5) * 0.06;
+                    
+                    vec4 mvPosition = modelViewMatrix * vec4(finalPos, 1.0);
+                    gl_Position = projectionMatrix * mvPosition;
+                    
+                    // Point size with distance attenuation and gentle pulse
+                    gl_PointSize = (20.0 / -mvPosition.z) * (1.0 + 0.35 * sin(uTime * 2.5 + finalPos.y * 5.0));
+                    
+                    // Interpolate color
+                    vColor = mix(aColorA, aColorB, uProgress);
+                }
+            `;
+
+            const fragmentShader = `
+                varying vec3 vColor;
+                varying float vProgress;
+
+                void main() {
+                    float dist = length(gl_PointCoord - vec2(0.5));
+                    if (dist > 0.5) discard;
+                    
+                    // Circular glowing particle
+                    float alpha = smoothstep(0.5, 0.08, dist);
+                    float center = smoothstep(0.18, 0.0, dist) * 0.6;
+                    
+                    gl_FragColor = vec4(vColor + vec3(center), alpha * 0.85);
+                }
+            `;
+
+            const particleMaterial = new THREE.ShaderMaterial({
+                vertexShader: vertexShader,
+                fragmentShader: fragmentShader,
+                uniforms: {
+                    uProgress: { value: 0.0 },
+                    uTime: { value: 0.0 }
+                },
+                transparent: true,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending
+            });
+
+            const points = new THREE.Points(geometry, particleMaterial);
+            scene.add(points);
+
+            const clock = new THREE.Clock();
+
+            function render() {
+                requestAnimationFrame(render);
+                const rect = canvas.getBoundingClientRect();
+                if (rect.bottom < 0 || rect.top > window.innerHeight) return; // Pause rendering when off-screen
+
+                const elapsed = clock.getElapsedTime();
+                particleMaterial.uniforms.uTime.value = elapsed;
+                
+                // Slow ambient rotate
+                const p = particleMaterial.uniforms.uProgress.value;
+                points.rotation.y = elapsed * 0.04 * (1.0 - p) + p * 0.015;
+                
+                renderer.render(scene, camera);
+            }
+            render();
+
+            // Hook up with GSAP ScrollTrigger pinning the section
+            gsap.timeline({
+                scrollTrigger: {
+                    trigger: "#three-d-experience",
+                    start: "top top",
+                    end: "+=150%",
+                    pin: true,
+                    scrub: true,
+                    onUpdate: (self) => {
+                        const progress = self.progress;
+                        particleMaterial.uniforms.uProgress.value = progress;
+                        
+                        // Handle text fade and state switches
+                        const block1 = document.getElementById("model-info-1");
+                        const block2 = document.getElementById("model-info-2");
+                        
+                        if (progress < 0.45) {
+                            block1.classList.remove("inactive");
+                            block2.classList.add("inactive");
+                            block1.style.opacity = (1 - (progress / 0.45)).toFixed(2);
+                            block2.style.opacity = "0";
+                        } else if (progress > 0.55) {
+                            block1.classList.add("inactive");
+                            block2.classList.remove("inactive");
+                            block1.style.opacity = "0";
+                            block2.style.opacity = ((progress - 0.55) / 0.45).toFixed(2);
+                        } else {
+                            block1.classList.add("inactive");
+                            block2.classList.remove("inactive");
+                            block1.style.opacity = "0";
+                            block2.style.opacity = "0";
+                        }
+                    }
+                }
+            });
+
+            // Resize listener
+            window.addEventListener('resize', () => {
+                const width = container.clientWidth;
+                const height = container.clientHeight;
+                camera.aspect = width / height;
+                camera.updateProjectionMatrix();
+                renderer.setSize(width, height);
+            });
+        })();
+
+        // Cursor Logic
+        const cursorDot = document.getElementById("cursor-dot");
+        const cursorRing = document.getElementById("cursor-ring");
+        let cursorX = window.innerWidth / 2, cursorY = window.innerHeight / 2;
+        let ringX = cursorX, ringY = cursorY;
+        
+        window.addEventListener("mousemove", e => {
+            cursorX = e.clientX;
+            cursorY = e.clientY;
+            cursorDot.style.transform = `translate(calc(${cursorX}px - 50%), calc(${cursorY}px - 50%))`;
+        });
+        
+        const lerp = (a, b, n) => a + (b - a) * n;
+        const renderCursor = () => {
+            ringX = lerp(ringX, cursorX, 0.12);
+            ringY = lerp(ringY, cursorY, 0.12);
+            cursorRing.style.transform = `translate(calc(${ringX}px - 50%), calc(${ringY}px - 50%))`;
+            requestAnimationFrame(renderCursor);
+        };
+        renderCursor();
+        
+        // Hover effects for cursor
+        document.querySelectorAll('a, button, .h-card, .rcard, .note-tier').forEach(el => {
+            el.addEventListener('mouseenter', () => cursorRing.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursorRing.classList.remove('hover'));
+        });
+
+        // 3D Tilt for Review Cards
+        document.querySelectorAll('.rcard').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                card.style.transform = `rotateY(${x * 18}deg) rotateX(${-y * 18}deg) scale(1.02)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `rotateY(0deg) rotateX(0deg) scale(1)`;
+            });
+        });
+
+        // $1M HORIZONTAL SCROLL (Flat Edge-to-Edge)
+        const hContainer = document.querySelector("#h-container");
+        const getScrollAmount = () => hContainer.scrollWidth - window.innerWidth;
+        
+        gsap.to(hContainer, {
+            x: () => {
+                const amount = getScrollAmount();
+                const isRtl = document.documentElement.getAttribute("dir") === "rtl";
+                return isRtl ? amount : -amount;
+            },
+            ease: "none",
+            scrollTrigger: {
+                trigger: "#collection",
+                pin: true,
+                scrub: true,
+                start: "bottom bottom",
+                end: () => "+=" + getScrollAmount(),
+                invalidateOnRefresh: true
+            }
+        });
+    </script>
+</body>
+
+</html>
